@@ -101,6 +101,8 @@
     <NetWasmManagedInliningHints Condition="'$(NetWasmManagedInliningHints)' == ''">Auto</NetWasmManagedInliningHints>
     <!-- Repeats wasm-opt's preset until the module stops shrinking: slower builds for a little size. -->
     <NetWasmOptimizerConverge Condition="'$(NetWasmOptimizerConverge)' == ''">false</NetWasmOptimizerConverge>
+    <NetWasmNoSimd Condition="'$(NetWasmNoSimd)' == ''">false</NetWasmNoSimd>
+    <NetWasmLegacyEh Condition="'$(NetWasmLegacyEh)' == ''">false</NetWasmLegacyEh>
     <!-- NetWasmOptimizerLowMemoryUnused: true lets wasm-opt fold constant address adds into offsets
          (static data starts above the first KiB); off by default. -->
     <NetWasmManagedLoopInvariantFieldHoisting Condition="'$(NetWasmManagedLoopInvariantFieldHoisting)' == ''">Auto</NetWasmManagedLoopInvariantFieldHoisting>
@@ -512,6 +514,8 @@
       <_NetWasmPackagingIdentityLine Include="managedInliningHints=$(NetWasmManagedInliningHints)" />
       <_NetWasmPackagingIdentityLine Include="optimizerConverge=$(NetWasmOptimizerConverge)" />
       <_NetWasmPackagingIdentityLine Include="optimizerLowMemoryUnused=$(NetWasmOptimizerLowMemoryUnused)" />
+      <_NetWasmPackagingIdentityLine Include="noSimd=$(NetWasmNoSimd)" Condition="'$(NetWasmNoSimd)' == 'true'" />
+      <_NetWasmPackagingIdentityLine Include="legacyEh=$(NetWasmLegacyEh)" Condition="'$(NetWasmLegacyEh)' == 'true'" />
       <_NetWasmPackagingIdentityLine Include="packagingPolicyRevision=4" />
       <_NetWasmPackagingIdentityLine Include="target=$(NetWasmTarget)" />
       <_NetWasmPackagingIdentityLine Include="worker=$(_NetWasmWorkerKind)" />
@@ -591,6 +595,8 @@
                              ManagedInliningHints="$(NetWasmManagedInliningHints)"
                              OptimizerConverge="$(NetWasmOptimizerConverge)"
                              OptimizerLowMemoryUnused="$(NetWasmOptimizerLowMemoryUnused)"
+                             NoSimd="$(NetWasmNoSimd)"
+                             LegacyExceptionHandling="$(NetWasmLegacyEh)"
                              StructuredDiagnostics="$(NetWasmStructuredDiagnostics)">
       <Output TaskParameter="Components" ItemName="_NetWasmBuiltComponent" />
       <Output TaskParameter="SelectedWitPath" PropertyName="NetWasmSelectedWitPath" />
@@ -628,6 +634,8 @@
                               ManagedInliningHints="$(NetWasmManagedInliningHints)"
                               OptimizerConverge="$(NetWasmOptimizerConverge)"
                               OptimizerLowMemoryUnused="$(NetWasmOptimizerLowMemoryUnused)"
+                              NoSimd="$(NetWasmNoSimd)"
+                              LegacyExceptionHandling="$(NetWasmLegacyEh)"
                               Optimization="$(_NetWasmCanonicalOptimization)">
       <Output TaskParameter="Modules" ItemName="_NetWasmBuiltRawModule" />
     </NetWasmLinkRawModuleTask>

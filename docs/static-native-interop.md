@@ -178,7 +178,7 @@ only when an archive calls it:
 
 | Need | Provided |
 | --- | --- |
-| Wasm exception handling | Archives in the exnref encoding link as they are. Archives in the legacy encoding (Emscripten 3 and 4) link too: the final module is translated to exnref |
+| Wasm exception handling | Archives in the exnref encoding link as they are. Archives in the legacy encoding (Emscripten 3 and 4) link too: the final module is translated to exnref, or, with `NetWasmLegacyEh`, the whole module uses the legacy encoding |
 | `setjmp`/`longjmp` (Wasm) | Both of Emscripten's ABIs (`saveSetjmp`/`testSetjmp` before 3.1.57, `__wasm_setjmp` after) and the `__c_longjmp` tag. A `longjmp` that escapes into managed code aborts, as on .NET for Linux |
 | C++ standard library | libc++ and libc++abi; for an archive that throws or catches C++ exceptions, their builds with Wasm exception handling and libunwind, with the personality entry older Emscripten's landing pads call. A C++ exception that escapes into managed code aborts |
 | The C library | Emscripten's, with the runtime answering clocks and `getentropy` from WASI 0.3. Files other than standard output and error, the time zone database and the network are unavailable, and fail as such |

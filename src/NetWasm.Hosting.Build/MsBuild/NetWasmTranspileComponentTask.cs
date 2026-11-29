@@ -48,6 +48,7 @@ public sealed class NetWasmTranspileComponentTask : Microsoft.Build.Utilities.Ta
     public string ExecutionContract { get; set; } = string.Empty;
     public string WorkerContractPath { get; set; } = string.Empty;
     public string RelativeDirectory { get; set; } = string.Empty;
+    public bool LegacyExceptionHandling { get; set; }
 
     [Output] public ITaskItem[] Artifacts { get; private set; } = [];
 
@@ -61,7 +62,10 @@ public sealed class NetWasmTranspileComponentTask : Microsoft.Build.Utilities.Ta
                 Path.GetFullPath(JcoPath),
                 Path.GetFullPath(ComponentPath),
                 Path.GetFullPath(OutputDirectory),
-                BaseName));
+                BaseName)
+            {
+                LegacyExceptionHandling = LegacyExceptionHandling,
+            });
             _artifacts.Write(
                 Path.GetFullPath(AdapterPath),
                 string.IsNullOrWhiteSpace(WorkerContractPath)

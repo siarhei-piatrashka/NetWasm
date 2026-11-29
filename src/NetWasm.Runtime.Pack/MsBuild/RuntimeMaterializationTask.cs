@@ -85,6 +85,8 @@ public sealed class RuntimeMaterializationTask : Task
     // Raw WebAssembly output (JsModule, or NetWasmRawWasm), whose JavaScript host supplies its imports.
     public bool RawWasmOutput { get; set; }
 
+    public bool LegacyExceptionHandling { get; set; }
+
     // <NetWasmEnvImport> items: Emscripten JavaScript functions (Include) raw output's JavaScript supplies through an
     // import module of the project's (Module).
     public ITaskItem[] EnvImports { get; set; } = [];
@@ -164,6 +166,7 @@ public sealed class RuntimeMaterializationTask : Task
                 NativeWasmToolsPath = NativeWasmToolsPath.Length == 0 ? null : NativeWasmToolsPath,
                 PlainCoreModule = PlainCoreModule,
                 RawWasmOutput = RawWasmOutput,
+                LegacyExceptionHandling = LegacyExceptionHandling,
                 EnvImports = [.. EnvImports.Select(item => new RuntimeEnvImport(item.ItemSpec, item.GetMetadata("Module")))],
             });
             RuntimeModules = [CreateRuntimeModule(materialization)];

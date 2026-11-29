@@ -18,6 +18,10 @@ public sealed record ComponentTarget(
 
     public static ComponentTarget Wasm64Wasi02 { get; } =
         new("wasm64", "0.2", "utf8");
+
+    // The WebAssembly features the linked core module avoids: NetWasmNoSimd and NetWasmLegacyEh.
+    public FeatureLowering.WasmFeatureLoweringOptions Features { get; init; } =
+        FeatureLowering.WasmFeatureLoweringOptions.None;
 }
 
 public sealed record WitFunction(

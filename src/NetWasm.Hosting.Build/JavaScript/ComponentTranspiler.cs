@@ -13,7 +13,11 @@ public sealed record ComponentTranspileRequest(
     string JcoPath,
     string ComponentPath,
     string OutputDirectory,
-    string BaseName);
+    string BaseName)
+{
+    // NetWasmLegacyEh: the component's core modules use legacy exception handling, which jco cannot read.
+    public bool LegacyExceptionHandling { get; init; }
+}
 
 public sealed record ComponentTranspileResult(
     string JavaScriptPath,
@@ -70,12 +74,20 @@ public sealed class ComponentTranspiler : IComponentTranspiler
         try
         {
             var metadataPath = Path.Combine(temporary, MetadataFileName);
+            var componentPath = request.ComponentPath;
+            IReadOnlyDictionary<string, byte[]>? originals = null;
+            if (request.LegacyExceptionHandling)
+            {
+                (var stubbed, originals) = LegacyExceptionModuleStubs.Stub(File.ReadAllBytes(componentPath));
+                componentPath = temporary + ".component.wasm";
+                File.WriteAllBytes(componentPath, stubbed);
+            }
             _process.Run(new(
                 request.NodePath,
                 Path.GetFullPath(_runnerPath),
                 [
                     request.JcoPath,
-                    request.ComponentPath,
+                    componentPath,
                     temporary,
                     request.BaseName,
                     metadataPath,
@@ -130,6 +142,10 @@ public sealed class ComponentTranspiler : IComponentTranspiler
                 throw new InvalidOperationException(
                     "The NetWasm component transpiler produced an unexpected artifact closure.");
             }
+            if (originals is not null)
+            {
+                LegacyExceptionModuleStubs.Restore(cores, originals);
+            }
 
             foreach (var typeDeclaration in typeDeclarations)
             {
@@ -159,6 +175,7 @@ public sealed class ComponentTranspiler : IComponentTranspiler
             {
                 Directory.Delete(temporary, recursive: true);
             }
+            File.Delete(temporary + ".component.wasm");
         }
     }
 

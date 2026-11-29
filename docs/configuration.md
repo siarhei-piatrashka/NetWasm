@@ -41,6 +41,21 @@ says so; anything not listed behaves as in any other .NET project.
 | `NetWasmCompiledUnits` | `true` at `O0` and `None`, `false` otherwise | `true` keeps each method's compiled code under `obj/` and recompiles only the methods an edit affects. |
 | `NetWasmVerifyCompiledUnits` | `false` | `true` also compiles every reused method and fails the build if it differs. |
 
+## Engine features
+
+By default a module uses WebAssembly's 128-bit SIMD and its exception handling
+in the exnref encoding (`try_table`, `throw_ref`). Two switches build for
+engines without them. Each is independent, and leaving one unset or `false`
+keeps that feature as it is.
+
+| Setting | Default | Values and meaning |
+| --- | --- | --- |
+| `NetWasmNoSimd` | `false` | `true` builds a module with no SIMD instructions and no `v128` values: after linking, each SIMD instruction, in managed and native code alike, becomes scalar code that computes the same result, and the build fails if any remains. `Vector128.IsHardwareAccelerated` still reports `true` and vector code takes its vector paths, so a program behaves the same, only slower. |
+| `NetWasmLegacyEh` | `false` | `true` builds a module with WebAssembly's legacy exception handling (`try`, `catch`, `catch_all`, `rethrow`) instead of `try_table` and `throw_ref`, for engines that support only the legacy encoding. Native archives in the legacy encoding then link without translation to exnref. Wasmtime runs only the exnref encoding. |
+
+The test in [tests/end-to-end/wasm-features](../tests/end-to-end/wasm-features/README.md)
+builds every combination and runs them on engines without these features.
+
 ## Diagnostics
 
 | Setting | Default | Values and meaning |

@@ -66,6 +66,7 @@ public sealed class RawModuleLinkExecution(
                 Intermediates = new(sanitized, sanitizedRuntime, merged),
                 KeepNames = DiagnosticNames.Kept,
             });
+            FeatureLowering.WasmFeatureLowering.Lower(optimizerInput, optimizerInput, request.Target.Features);
             _optimizer.Optimize(
                 optimizerInput,
                 workspace.LinkedModulePath,

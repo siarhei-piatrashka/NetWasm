@@ -22,6 +22,21 @@ public sealed class WasmCoreModuleValidatorTests
         Assert.Equal("validate the linked core module", operations.Operation);
     }
 
+    [Theory]
+    [InlineData(true, false, "exceptions,multi-memory")]
+    [InlineData(false, true, "exceptions,multi-memory,legacy-exceptions,simd")]
+    [InlineData(true, true, "exceptions,multi-memory,legacy-exceptions")]
+    public void ValidatesOnlyTheFeaturesTheLoweringLeaves(bool noSimd, bool legacyEh, string tail)
+    {
+        var operations = new RecordingOperations();
+        var target = ComponentTarget.Wasm32Wasi02 with { Features = new(noSimd, legacyEh) };
+
+        new WasmCoreModuleValidator(operations).Validate("linked.wasm", target);
+
+        Assert.Equal("mvp,mutable-global,saturating-float-to-int,sign-extension,reference-types," +
+            "multi-value,bulk-memory," + tail, operations.Arguments[3]);
+    }
+
     [Fact]
     public void PropagatesValidationFailure()
     {

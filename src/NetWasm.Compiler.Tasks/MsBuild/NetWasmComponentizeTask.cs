@@ -119,6 +119,11 @@ public sealed class NetWasmComponentizeTask : Microsoft.Build.Utilities.Task
 
     public bool StructuredDiagnostics { get; set; }
 
+    // NetWasmNoSimd: replace SIMD with scalar code. NetWasmLegacyEh: use legacy exception handling.
+    public bool NoSimd { get; set; }
+
+    public bool LegacyExceptionHandling { get; set; }
+
     [Output]
     public ITaskItem[] Components { get; private set; } = [];
 
@@ -141,6 +146,9 @@ public sealed class NetWasmComponentizeTask : Microsoft.Build.Utilities.Task
                 "wasm64" => ComponentTarget.Wasm64Wasi02,
                 _ => throw new InvalidOperationException(
                     "The NetWasm component target must be wasm32 or wasm64."),
+            } with
+            {
+                Features = new(NoSimd, LegacyExceptionHandling),
             };
             var optimization = ParseOptimization();
             var optimizationOverrides = OptimizerOverridesParser.Apply(

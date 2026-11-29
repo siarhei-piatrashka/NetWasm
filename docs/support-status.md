@@ -336,6 +336,10 @@ searches and comparisons, `SearchValues`, `Ascii`, `Base64`, the
 compiler also vectorizes element-wise loops and folds sum, minimum, maximum and
 bitwise reductions (`NetWasmManagedLoopVectorization`).
 
+A project that sets `NetWasmNoSimd` to `true` gets the same vector paths with each SIMD
+instruction replaced by equivalent scalar code; see
+[engine features](configuration.md#engine-features).
+
 x86 and Arm intrinsics report `IsSupported` false, as they do on other hardware,
 so their guarded paths drop out of the program. `Vector64<T>`, `Vector256<T>`
 and `Vector512<T>` are not accelerated.

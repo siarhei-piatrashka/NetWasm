@@ -69,6 +69,10 @@ internal sealed class RuntimeNativeModuleMaterializer(
         {
             profile = profile.WithoutWasi();
         }
+        if (request.Consumer.LegacyExceptionHandling && !profile.Features.Contains("legacy-exceptions"))
+        {
+            profile = profile with { Features = profile.Features.Add("legacy-exceptions") };
+        }
         var started = Stopwatch.GetTimestamp();
         var consumer = request.Consumer;
         var runtimeAllowedPath = Path.GetFullPath(Path.Combine(
@@ -145,6 +149,7 @@ internal sealed class RuntimeNativeModuleMaterializer(
             consumer.AssetRoot, consumer.OutputPath)
         {
             EnvImports = envImports,
+            LegacyExceptionHandling = consumer.LegacyExceptionHandling,
             NativeCallbackSupport = callbackSupport,
             NativeCallbackObjectPath = identityLink.NativeCallbackObjectPath,
             NativeCallbackAllowedUndefinedPath =
@@ -288,7 +293,7 @@ internal sealed class RuntimeNativeModuleMaterializer(
         imports.Validate(profile, linked, callbackSupport, importModules);
         layoutValidator.Validate(plan, linked.MemoryLayout, finalLayout);
         bindingValidator.Validate(new RuntimeNativeBindingValidationRequest(ownedBindings, generated, finalTrace, linked));
-        if (legacyExceptions)
+        if (legacyExceptions && !consumer.LegacyExceptionHandling)
             exceptionHandling.Translate(new(consumer.WasmOptPath, output, profile.Features,
                 Path.Combine(workspace.LogDirectoryPath, "native-exnref.log")));
         if (consumer.Optimization != RuntimeWasmOptimization.None)

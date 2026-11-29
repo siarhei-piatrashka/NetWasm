@@ -112,6 +112,9 @@ internal sealed class RuntimeMaterializationCacheKeyBuilder :
                 Append(hash, $"envImports.{index}.module", request.EnvImports[index].Module);
             }
         }
+        // Only legacy exception handling hashes it, so other keys are unchanged.
+        if (request.LegacyExceptionHandling)
+            Append(hash, "legacyExceptionHandling", 1);
         Append(hash, "optimization", request.Optimization.ToString());
         AppendArguments(
             hash,

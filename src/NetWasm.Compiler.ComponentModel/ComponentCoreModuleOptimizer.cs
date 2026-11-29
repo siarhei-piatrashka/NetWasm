@@ -79,6 +79,7 @@ public sealed class ComponentCoreModuleOptimizer(
         {
             _validator.Validate(inputPath, target);
             _inlineAnnotations.Rewrite(inputPath, outputPath, WasmInlineAnnotationSelection.Remove);
+            FeatureLowering.WasmFeatureLowering.Verify(outputPath, target.Features);
             return;
         }
         var arguments = new List<string>
@@ -95,7 +96,8 @@ public sealed class ComponentCoreModuleOptimizer(
             "--enable-multivalue",
             "--enable-bulk-memory",
             "--enable-nontrapping-float-to-int",
-            "--enable-simd",
+            // Without SIMD, Binaryen must not introduce it, as it does to inline a memory.copy.
+            target.Features.NoSimd ? "--disable-simd" : "--enable-simd",
         };
         if (target.Width == "wasm64")
         {
@@ -127,6 +129,7 @@ public sealed class ComponentCoreModuleOptimizer(
         {
             _inlineAnnotations.Rewrite(outputPath, outputPath, WasmInlineAnnotationSelection.Remove);
             _validator.Validate(outputPath, target);
+            FeatureLowering.WasmFeatureLowering.Verify(outputPath, target.Features);
             return;
         }
         throw ComponentException.Tool(
