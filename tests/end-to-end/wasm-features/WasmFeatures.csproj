@@ -1,0 +1,11 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- Exercises NetWasmNoSimd and NetWasmLegacyEh; run-feature-matrix.ps1 builds it in all four combinations. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WasmFeatures</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NetWasmOptimization>Oz</NetWasmOptimization>
+  </PropertyGroup>
+</Project>

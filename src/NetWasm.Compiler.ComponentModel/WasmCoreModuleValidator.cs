@@ -16,9 +16,9 @@ public sealed class WasmCoreModuleValidator(
     private readonly IComponentPackageOperationRunner _operations = operations ??
         throw new ArgumentNullException(nameof(operations));
 
-    private const string SupportedFeatures =
+    private const string BaseFeatures =
         "mvp,mutable-global,saturating-float-to-int,sign-extension,reference-types," +
-        "multi-value,bulk-memory,exceptions,multi-memory,simd";
+        "multi-value,bulk-memory,exceptions,multi-memory";
 
     public void Validate(string path, ComponentTarget target)
     {
@@ -28,9 +28,11 @@ public sealed class WasmCoreModuleValidator(
         {
             throw new ArgumentOutOfRangeException(nameof(target));
         }
-        var features = target.Width == "wasm64"
-            ? SupportedFeatures + ",memory64"
-            : SupportedFeatures;
+        // Tags belong to the exceptions feature, so legacy exception handling adds to it.
+        var features = BaseFeatures +
+            (target.Features.LegacyExceptionHandling ? ",legacy-exceptions" : string.Empty) +
+            (target.Features.NoSimd ? string.Empty : ",simd") +
+            (target.Width == "wasm64" ? ",memory64" : string.Empty);
         _operations.Run(["validate", path, "--features", features],
             "validate the linked core module");
     }

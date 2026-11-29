@@ -84,6 +84,8 @@ public sealed class ComponentCoreModuleLinkExecution(
                     workspace.MergedModulePath),
                 KeepNames = DiagnosticNames.Kept,
             });
+            FeatureLowering.WasmFeatureLowering.Lower(
+                workspace.SanitizedModulePath, workspace.SanitizedModulePath, request.Target.Features);
             _optimizer.Optimize(
                 workspace.SanitizedModulePath,
                 request.OutputPath,

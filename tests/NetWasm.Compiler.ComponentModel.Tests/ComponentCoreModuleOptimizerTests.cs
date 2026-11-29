@@ -198,6 +198,39 @@ public sealed class ComponentCoreModuleOptimizerTests
     }
 
     [Fact]
+    public void NoSimdForbidsTheOptimizerFromAddingSimdAndChecksItsOutput()
+    {
+        var output = Path.GetTempFileName();
+        try
+        {
+            var stages = new RecordingStages();
+            var target = ComponentTarget.Wasm32Wasi02 with { Features = new(NoSimd: true) };
+            File.WriteAllBytes(output, [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]);
+
+            Create(stages).Optimize("input", output, target, FinalWasmOptimization.Oz);
+
+            Assert.Contains("--disable-simd", stages.Arguments);
+            Assert.DoesNotContain("--enable-simd", stages.Arguments);
+            // A v128.const the optimizer left behind fails the build.
+            File.WriteAllBytes(output,
+            [
+                0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
+                0x01, 0x04, 0x01, 0x60, 0x00, 0x00,
+                0x03, 0x02, 0x01, 0x00,
+                0x0A, 0x17, 0x01, 0x15, 0x00,
+                0xFD, 0x0C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0x1A, 0x0B,
+            ]);
+            Assert.Throws<NetWasm.Compiler.Core.CompilerException>(() =>
+                Create(new RecordingStages()).Optimize("input", output, target, FinalWasmOptimization.Oz));
+        }
+        finally
+        {
+            File.Delete(output);
+        }
+    }
+
+    [Fact]
     public void ConstructorRejectsMissingCapabilities()
     {
         var stages = new RecordingStages();

@@ -762,6 +762,7 @@
                                    ComponentPath="$(NetWasmOutputPath)"
                                    OutputDirectory="$(NetWasmComponentJavaScriptDirectory)"
                                    BaseName="$(AssemblyName)-component"
+                                   LegacyExceptionHandling="$([MSBuild]::ValueOrDefault('$(NetWasmLegacyEh)', 'false'))"
                                    AdapterPath="$(NetWasmComponentAdapterPath)"
                                    ExecutionContract="$(NetWasmExecutionContract)">
       <Output TaskParameter="Artifacts" ItemName="_NetWasmComponentDeploymentArtifact" />
@@ -1449,6 +1450,7 @@
                                    ComponentPath="$(NetWasmOutputPath)"
                                    OutputDirectory="$(NetWasmComponentJavaScriptDirectory)"
                                    BaseName="$(AssemblyName)-component"
+                                   LegacyExceptionHandling="$([MSBuild]::ValueOrDefault('$(NetWasmLegacyEh)', 'false'))"
                                    AdapterPath="$(NetWasmComponentAdapterPath)"
                                    WorkerContractPath="$(NetWasmWitWorkerAdapterContractPath)">
       <Output TaskParameter="Artifacts" ItemName="_NetWasmWitWorkerComponentArtifact" />

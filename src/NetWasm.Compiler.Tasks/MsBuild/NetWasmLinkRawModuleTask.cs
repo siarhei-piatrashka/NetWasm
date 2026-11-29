@@ -77,6 +77,11 @@ public sealed class NetWasmLinkRawModuleTask : Microsoft.Build.Utilities.Task
     public string InternalRuntimeExports { get; set; } = string.Empty;
     public string InternalApplicationExports { get; set; } = string.Empty;
 
+    // NetWasmNoSimd: replace SIMD with scalar code. NetWasmLegacyEh: use legacy exception handling.
+    public bool NoSimd { get; set; }
+
+    public bool LegacyExceptionHandling { get; set; }
+
     [Output]
     public ITaskItem[] Modules { get; private set; } = [];
 
@@ -91,6 +96,9 @@ public sealed class NetWasmLinkRawModuleTask : Microsoft.Build.Utilities.Task
                 "wasm64" => ComponentTarget.Wasm64Wasi02,
                 _ => throw new InvalidOperationException(
                     "The NetWasm raw-module target must be wasm32 or wasm64."),
+            } with
+            {
+                Features = new(NoSimd, LegacyExceptionHandling),
             };
             var optimization = ParseOptimization();
             var optimizationOverrides = OptimizerOverridesParser.Apply(

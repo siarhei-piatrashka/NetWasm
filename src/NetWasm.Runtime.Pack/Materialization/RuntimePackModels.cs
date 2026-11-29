@@ -207,6 +207,8 @@ internal sealed record RuntimeMaterializationRequest(
     public bool PlainCoreModule { get; init; }
     // Raw WebAssembly output (JsModule, or NetWasmRawWasm), whose JavaScript host supplies its imports.
     public bool RawWasmOutput { get; init; }
+    // NetWasmLegacyEh: native code keeps legacy exception handling rather than being translated to exnref.
+    public bool LegacyExceptionHandling { get; init; }
     // The Emscripten JavaScript functions raw output's JavaScript supplies (<NetWasmEnvImport>).
     public ImmutableArray<RuntimeEnvImport> EnvImports { get; init; } = [];
 }
@@ -262,6 +264,7 @@ internal sealed record RuntimeNativeMaterializationCacheKeyRequest(
     public string? NativeCallbackObjectPath { get; init; }
     public string? NativeCallbackAllowedUndefinedPath { get; init; }
     public ImmutableArray<RuntimeEnvImport> EnvImports { get; init; } = [];
+    public bool LegacyExceptionHandling { get; init; }
 }
 
 internal sealed record RuntimeMaterializationCacheMetrics(
