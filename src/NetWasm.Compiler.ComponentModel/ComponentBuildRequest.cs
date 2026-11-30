@@ -22,4 +22,7 @@ public sealed record ComponentBuildRequest(
 
     // Write the linked plain core module, without WASI, rather than a component.
     public bool PlainCoreModule { get; init; }
+
+    // Write a WASI Preview 1 command module rather than a component.
+    public bool WasiPreview1 { get; init; }
 }

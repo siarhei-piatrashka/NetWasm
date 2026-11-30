@@ -6,6 +6,7 @@ using NetWasm.Compiler.ComponentModel.Inlining;
 using NetWasm.Compiler.ComponentModel.Optimization;
 using NetWasm.Compiler.Core.ManagedExecutables;
 using NetWasm.Compiler.ComponentModel.ManagedExecutables;
+using NetWasm.Compiler.ComponentModel.WasiPreview1;
 
 namespace NetWasm.Compiler.ComponentModel.Tests;
 
@@ -139,7 +140,8 @@ public sealed class ComponentWorkflowContractTests
                     new ComponentPackageOperationRunner(tools),
                     linker,
                     new SystemFileMover(),
-                    new PlainCoreModuleImportValidator()),
+                    new PlainCoreModuleImportValidator(),
+                    new UnusedWasiPreview1ModuleConverter()),
                 capability)),
             new ComponentPackageRequest(
                 core,
@@ -177,7 +179,8 @@ public sealed class ComponentWorkflowContractTests
                     new ComponentPackageOperationRunner(tools),
                     linker,
                     new SystemFileMover(),
-                    imports),
+                    imports,
+                    new UnusedWasiPreview1ModuleConverter()),
                 new RecordingCapability())),
             new ComponentPackageRequest(core, wit, null, output, ComponentTarget.Wasm32Wasi02, runtime)
             {
@@ -209,7 +212,8 @@ public sealed class ComponentWorkflowContractTests
                     new ComponentPackageOperationRunner(new RecordingWasmTools()),
                     linker,
                     new SystemFileMover(),
-                    new PlainCoreModuleImportValidator()),
+                    new PlainCoreModuleImportValidator(),
+                    new UnusedWasiPreview1ModuleConverter()),
                 new RecordingCapability())),
             new ComponentPackageRequest(
                 core,
@@ -362,5 +366,12 @@ public sealed class ComponentWorkflowContractTests
             Writes++;
             Request = request;
         }
+    }
+
+    internal sealed class UnusedWasiPreview1ModuleConverter : IWasiPreview1ModuleConverter
+    {
+        public void Convert(
+            string linkedModulePath, string outputPath, string temporaryDirectory, FinalWasmOptimization optimization) =>
+            throw new InvalidOperationException("A component build does not convert to WASI Preview 1.");
     }
 }

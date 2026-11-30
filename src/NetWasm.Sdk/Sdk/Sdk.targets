@@ -95,6 +95,9 @@
     <!-- Raw mode emits core and materialized runtime modules while leaving
          componentization to an external linker or qualification harness. -->
     <NetWasmRawWasm Condition="'$(NetWasmRawWasm)' == ''">false</NetWasmRawWasm>
+    <!-- Opt-in: an executable builds a WASI Preview 1 (wasi_snapshot_preview1) core module, for engines such as
+         WAMR, instead of a WASI 0.3 component. -->
+    <NetWasmWasiPreview1 Condition="'$(NetWasmWasiPreview1)' == ''">false</NetWasmWasiPreview1>
     <!-- Feature switch defaults, no more than Blazor WebAssembly's: Microsoft.NET.Sdk turns each into a Trim="true"
          RuntimeHostConfigurationOption, which the compiler folds and AppContext reads. A project sets any of them
          as it would for Blazor. Libraries built to answer with resource keys do, so their string tables stay out of
@@ -267,6 +270,26 @@
     <Error Code="NWSDK102"
            Condition="'$(NetWasmRawWasm)' == 'true' OR '$(NetWasmWorld)' == ''"
            Text="A component is built from the WIT world NetWasmWorld selects, not as raw WebAssembly. Set NetWasmWorld (with NetWasmWitPath for your own WIT) and remove NetWasmRawWasm." />
+  </Target>
+
+  <Target Name="NetWasmSdkValidateWasiPreview1Output"
+          BeforeTargets="Restore;CoreCompile;Publish;NetWasmSdkResolveBuildEnvironment"
+          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(NetWasmWasiPreview1)' != 'false'">
+    <Error Code="NWSDK109"
+           Condition="'$(NetWasmWasiPreview1)' != 'true'"
+           Text="NetWasmWasiPreview1 must be true or false." />
+    <Error Code="NWSDK109"
+           Condition="'$(NetWasmWasiPreview1)' == 'true' AND ('$(OutputType)' != 'Exe' OR '$(_NetWasmWorkerKind)' != '' OR '$(_NetWasmPlainCoreModule)' == 'true' OR '$(_NetWasmComponentLibrary)' == 'true')"
+           Text="NetWasmWasiPreview1 applies only to a console application (OutputType Exe), not to a library, worker, JavaScript module, CoreModule or Component." />
+    <Error Code="NWSDK109"
+           Condition="'$(NetWasmWasiPreview1)' == 'true' AND '$(NetWasmRawWasm)' == 'true'"
+           Text="NetWasmWasiPreview1 builds a WASI Preview 1 module from the command world, not raw WebAssembly. Remove NetWasmRawWasm." />
+    <Error Code="NWSDK109"
+           Condition="'$(NetWasmWasiPreview1)' == 'true' AND '$(NetWasmTarget)' != 'wasm32'"
+           Text="WASI Preview 1 is a 32-bit interface: NetWasmWasiPreview1 requires NetWasmTarget wasm32." />
+    <Error Code="NWSDK109"
+           Condition="'$(NetWasmWasiPreview1)' == 'true' AND '$(NetWasmPublishTargetNormalized)' != '' AND '$(NetWasmPublishTargetNormalized)' != 'portable'"
+           Text="A WASI Preview 1 module runs in a WASI Preview 1 engine such as WAMR, not in a browser. Remove NetWasmPublishTarget." />
   </Target>
 
   <Target Name="NetWasmSdkValidateWorkerOutput"

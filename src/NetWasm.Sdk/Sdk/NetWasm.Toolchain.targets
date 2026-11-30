@@ -627,11 +627,11 @@
           DependsOnTargets="NetWasmSdkComponentize"
           Condition="'$(IsPublishable)' == 'true'" />
 
-  <!-- A plain core module or a component publishes its module alone, as <assembly>.wasm. -->
+  <!-- A plain core module, a component or a WASI Preview 1 module publishes its module alone, as <assembly>.wasm. -->
   <Target Name="NetWasmSdkPublishCoreModule"
           BeforeTargets="Publish"
           DependsOnTargets="NetWasmSdkComponentize"
-          Condition="'$(NetWasmGuestFramework)' == 'true' AND ('$(_NetWasmPlainCoreModule)' == 'true' OR '$(_NetWasmComponentLibrary)' == 'true') AND '$(IsPublishable)' == 'true'">
+          Condition="'$(NetWasmGuestFramework)' == 'true' AND ('$(_NetWasmPlainCoreModule)' == 'true' OR '$(_NetWasmComponentLibrary)' == 'true' OR '$(NetWasmWasiPreview1)' == 'true') AND '$(IsPublishable)' == 'true'">
     <Copy SourceFiles="$(NetWasmOutputPath)"
           DestinationFiles="$(PublishDir)$(AssemblyName).wasm"
           SkipUnchangedFiles="true" />
@@ -746,7 +746,7 @@
           AfterTargets="NetWasmSdkComponentize"
           BeforeTargets="Run"
           DependsOnTargets="NetWasmSdkValidateFinalArtifactForNoBuild;NetWasmSdkComponentize;NetWasmValidateCompilerArtifacts;NetWasmSdkResolveExecutionArguments;NetWasmSdkPrepareTimeZoneSidecar;_NetWasmPrepareRawAdapterArtifact;_NetWasmValidateJavaScriptItems"
-          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(OutputType)' == 'Exe' AND '$(DesignTimeBuild)' != 'true'">
+          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(OutputType)' == 'Exe' AND '$(NetWasmWasiPreview1)' != 'true' AND '$(DesignTimeBuild)' != 'true'">
     <NetWasmReadCompilerBuildMetadataTask MetadataPath="$(NetWasmCompilerMetadataPath)">
       <Output TaskParameter="Target" PropertyName="_NetWasmCompilerMetadataTarget" />
       <Output TaskParameter="DeploymentRuntimeFeatures" ItemName="_NetWasmRuntimeFeature" />
@@ -929,7 +929,7 @@
   <Target Name="NetWasmSdkPrepareRunChannels"
           BeforeTargets="Run"
           DependsOnTargets="NetWasmSdkPrepareLocalDeployment"
-          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(OutputType)' == 'Exe'">
+          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(OutputType)' == 'Exe' AND '$(NetWasmWasiPreview1)' != 'true'">
     <Delete Files="$(NetWasmExecutionResultPath)" />
   </Target>
 
@@ -957,7 +957,7 @@
   <Target Name="NetWasmSdkPublishPortable"
           BeforeTargets="Publish"
           DependsOnTargets="NetWasmSdkPrepareLocalDeployment;NetWasmSdkValidateFinalArtifactForNoBuild"
-          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(OutputType)' == 'Exe' AND '$(NetWasmPublishTargetNormalized)' == 'portable' AND '$(IsPublishable)' == 'true'">
+          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(OutputType)' == 'Exe' AND '$(NetWasmWasiPreview1)' != 'true' AND '$(NetWasmPublishTargetNormalized)' == 'portable' AND '$(IsPublishable)' == 'true'">
     <ItemGroup>
       <_NetWasmPortableDeploymentFile Include="$(NetWasmDeploymentRoot)/**/*" />
     </ItemGroup>
@@ -1675,6 +1675,14 @@
     <Error Code="NWSDK103" Text="$(_NetWasmComponentRunGuidance)" />
   </Target>
 
+  <!-- A WASI Preview 1 module runs in a WASI Preview 1 engine such as WAMR, not in the Node.js launcher. -->
+  <Target Name="NetWasmSdkRejectWasiPreview1Run"
+          BeforeTargets="ComputeRunArguments"
+          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(NetWasmWasiPreview1)' == 'true'">
+    <Error Code="NWSDK108"
+           Text="A WASI Preview 1 module (NetWasmWasiPreview1) is not run with dotnet run. Publish it with dotnet publish and run $(AssemblyName).wasm with a WASI Preview 1 engine, such as WAMR: iwasm $(AssemblyName).wasm" />
+  </Target>
+
   <!-- dotnet run runs what dotnet publish produces. An application published
        for the local launcher runs in Node. A page's site is served on
        localhost by a development server, from the map its build wrote; the
@@ -1697,7 +1705,7 @@
   <Target Name="NetWasmSdkValidateRun"
           BeforeTargets="Run"
           DependsOnTargets="NetWasmSdkValidateFinalArtifactForNoBuild;NetWasmSdkPrepareRunChannels"
-          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(OutputType)' == 'Exe'">
+          Condition="'$(NetWasmGuestFramework)' == 'true' AND '$(OutputType)' == 'Exe' AND '$(NetWasmWasiPreview1)' != 'true'">
     <Error Code="NWSDK019"
            Condition="'$(NetWasmNodePath)' == '' OR !$([System.IO.Path]::IsPathFullyQualified('$(NetWasmNodePath)')) OR !Exists('$(NetWasmNodePath)')"
            Text="NetWasm run requires a validated system Node executable." />

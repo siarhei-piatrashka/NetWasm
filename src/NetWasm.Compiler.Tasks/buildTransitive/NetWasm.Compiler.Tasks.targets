@@ -516,6 +516,7 @@
       <_NetWasmPackagingIdentityLine Include="target=$(NetWasmTarget)" />
       <_NetWasmPackagingIdentityLine Include="worker=$(_NetWasmWorkerKind)" />
       <_NetWasmPackagingIdentityLine Include="raw=$(NetWasmRawWasm)" />
+      <_NetWasmPackagingIdentityLine Include="wasiPreview1=true" Condition="'$(NetWasmWasiPreview1)' == 'true'" />
       <_NetWasmPackagingIdentityLine Include="runtimeWit=$(_NetWasmRuntimeWitPath)" />
       <_NetWasmPackagingIdentityLine Include="runtimeWorld=$(_NetWasmRuntimeWitWorld)" />
       <_NetWasmRuntimeWitInput Remove="@(_NetWasmRuntimeWitInput)" />
@@ -569,6 +570,7 @@
     <NetWasmComponentizeTask InputAssemblyPath="@(IntermediateAssembly->'%(FullPath)')"
                              CompileAsLibrary="$(_NetWasmCompileAsLibrary)"
                              PlainCoreModule="$(_NetWasmPlainCoreModule)"
+                             WasiPreview1="$(NetWasmWasiPreview1)"
                              CoreModulePath="$(NetWasmCoreModuleOutputPath)"
                              RuntimeModulePath="@(NetWasmComponentRuntime->'%(FullPath)')"
                              WitPath="$(_NetWasmComponentWitPath)"

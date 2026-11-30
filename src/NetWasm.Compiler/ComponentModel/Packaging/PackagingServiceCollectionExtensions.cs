@@ -3,6 +3,7 @@
 
 using System;
 using Microsoft.Extensions.DependencyInjection;
+using NetWasm.Compiler.ComponentModel.WasiPreview1;
 using NetWasm.Compiler.ComponentModel.Worlds;
 
 namespace NetWasm.Compiler.ComponentModel.Packaging;
@@ -23,6 +24,7 @@ internal static class PackagingServiceCollectionExtensions
         services.AddSingleton<IComponentPackageExecution,
             ComponentPackageExecution>();
         services.AddSingleton<IPlainCoreModuleImportValidator, PlainCoreModuleImportValidator>();
+        services.AddSingleton<IWasiPreview1ModuleConverter, WasiPreview1ModuleConverter>();
         services.AddSingleton<IComponentPackagingCapability,
             ComponentPackagingCapability>();
         services.AddSingleton<IComponentPackager, ComponentPackager>();

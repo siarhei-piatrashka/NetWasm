@@ -114,6 +114,10 @@ public sealed class NetWasmComponentizeTask : Microsoft.Build.Utilities.Task
     // and no component manifest.
     public bool PlainCoreModule { get; set; }
 
+    // A WASI Preview 1 command module (wasi_snapshot_preview1 imports, _start export) for
+    // engines such as WAMR. The component manifest still describes the program's world.
+    public bool WasiPreview1 { get; set; }
+
     // true or false overrides the preset's choice; empty keeps it.
     public string OptimizerLowMemoryUnused { get; set; } = string.Empty;
 
@@ -176,6 +180,7 @@ public sealed class NetWasmComponentizeTask : Microsoft.Build.Utilities.Task
             {
                 OptimizationOverrides = optimizationOverrides,
                 PlainCoreModule = PlainCoreModule,
+                WasiPreview1 = WasiPreview1,
             });
             if (!PlainCoreModule)
             {
@@ -213,7 +218,7 @@ public sealed class NetWasmComponentizeTask : Microsoft.Build.Utilities.Task
     private TaskItem CreateComponentItem(ComponentManifest manifest)
     {
         var item = new TaskItem(Path.GetFullPath(OutputPath));
-        item.SetMetadata("Kind", PlainCoreModule ? "CoreModule" : "Component");
+        item.SetMetadata("Kind", WasiPreview1 ? "WasiPreview1Module" : PlainCoreModule ? "CoreModule" : "Component");
         item.SetMetadata("MediaType", "application/wasm");
         item.SetMetadata("WasmTarget", manifest.Target);
         item.SetMetadata("WasiVersion", manifest.WasiVersion);

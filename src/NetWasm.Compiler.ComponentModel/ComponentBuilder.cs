@@ -55,6 +55,7 @@ public sealed class ComponentBuilder(
         {
             OptimizationOverrides = request.OptimizationOverrides,
             PlainCoreModule = request.PlainCoreModule,
+            WasiPreview1 = request.WasiPreview1,
         });
         return manifest;
     }
