@@ -22,4 +22,8 @@ public sealed record ComponentPackageRequest(
     // Write the linked core module itself (the program's world imports only, no WASI) rather
     // than a component.
     public bool PlainCoreModule { get; init; }
+
+    // Write a WASI Preview 1 command module (wasi_snapshot_preview1 imports, _start export)
+    // rather than a component.
+    public bool WasiPreview1 { get; init; }
 }

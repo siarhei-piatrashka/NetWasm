@@ -15,6 +15,42 @@ classification of this boundary and the remaining work.
 defined widths. Select the width with `--target`; the default is wasm32. The
 runtime layout and native runtime target must match the application target.
 
+## WASI Preview 1 output
+
+Set `NetWasmWasiPreview1` to `true` to make a console `Exe` build a core module
+for WASI Preview 1 (WASI 0.1) instead of a WASI 0.3 component. Runtimes without
+the Component Model, such as [WAMR](https://github.com/bytecodealliance/wasm-micro-runtime),
+run it directly:
+
+```console
+dotnet publish -c Release -o pub -p:NetWasmWasiPreview1=true
+iwasm --env=GREETING=hi pub/App.wasm a b
+```
+
+The build links the program as usual, then points its WASI 0.3 imports at a
+generated adapter that implements them with `wasi_snapshot_preview1`, merges
+the two, and rewrites the instructions older runtimes lack. The module imports
+only `wasi_snapshot_preview1` and exports only `memory` and `_start`; the
+publish directory holds just `$(AssemblyName).wasm`. Without the property the
+build output is unchanged.
+
+- **Supported:** wasm32 synchronous console programs that use standard input,
+  output and error, arguments, environment variables, wall and monotonic
+  clocks, sleeping, random numbers and the exit code.
+- **Not supported:** files, sockets, HTTP and other WASI
+  interfaces. A program that imports them fails to build with an error that
+  names each import. `OutputType` values other than `Exe`, `NetWasmRawWasm`,
+  `wasm64` and `NetWasmPublishTarget=browser` fail with `NWSDK109`.
+- **Instructions:** fixed-width SIMD is lowered to scalar code and
+  `try_table` exception handling to the legacy `try`/`catch` form, so the
+  runtime needs legacy exception handling (WAMR's interpreter has it) but not
+  SIMD. Caught exceptions work; an unhandled exception ends the program with a
+  trap and a non-zero exit code.
+- **Sleeping:** when the runtime's `poll_oneoff` is unavailable (WAMR on
+  Windows returns `ENOSYS`), the adapter waits by polling the monotonic clock.
+- **Running:** `dotnet run` fails with `NWSDK108`; run the published `.wasm`
+  with a WASI Preview 1 runtime instead.
+
 ## Browser and runtime requirements
 
 NetWasm output uses the standardized WebAssembly exception-handling

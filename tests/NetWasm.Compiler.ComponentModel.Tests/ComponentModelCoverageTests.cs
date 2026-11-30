@@ -252,14 +252,17 @@ public sealed class ComponentModelCoverageTests
             new RecordingProcessRunner(), null!,
             new WasmCoreModuleValidator(new NoopPackageOperations()),
             new NoopInlineAnnotations()));
+        var wasiPreview1 = new ComponentWorkflowContractTests.UnusedWasiPreview1ModuleConverter();
         Assert.Throws<ArgumentNullException>(() => new ComponentPackageExecution(
-            null!, coreLinker, new SystemFileMover(), new PlainCoreModuleImportValidator()));
+            null!, coreLinker, new SystemFileMover(), new PlainCoreModuleImportValidator(), wasiPreview1));
         Assert.Throws<ArgumentNullException>(() => new ComponentPackageExecution(
-            packageOperations, null!, new SystemFileMover(), new PlainCoreModuleImportValidator()));
+            packageOperations, null!, new SystemFileMover(), new PlainCoreModuleImportValidator(), wasiPreview1));
         Assert.Throws<ArgumentNullException>(() => new ComponentPackageExecution(
-            packageOperations, coreLinker, null!, new PlainCoreModuleImportValidator()));
+            packageOperations, coreLinker, null!, new PlainCoreModuleImportValidator(), wasiPreview1));
         Assert.Throws<ArgumentNullException>(() => new ComponentPackageExecution(
-            packageOperations, coreLinker, new SystemFileMover(), null!));
+            packageOperations, coreLinker, new SystemFileMover(), null!, wasiPreview1));
+        Assert.Throws<ArgumentNullException>(() => new ComponentPackageExecution(
+            packageOperations, coreLinker, new SystemFileMover(), new PlainCoreModuleImportValidator(), null!));
         Assert.Throws<ArgumentNullException>(() => new ComponentPackageOperationRunner(null!));
         Assert.Throws<ArgumentNullException>(() => new ComponentPackager(
             null!, packageFactory, packageExecution, capability));

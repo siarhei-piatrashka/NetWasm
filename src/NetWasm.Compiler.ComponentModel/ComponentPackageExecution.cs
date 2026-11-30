@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using NetWasm.Compiler.ComponentModel.WasiPreview1;
 
 namespace NetWasm.Compiler.ComponentModel;
 
@@ -15,7 +16,8 @@ public sealed class ComponentPackageExecution(
     IComponentPackageOperationRunner operations,
     IComponentCoreModuleLinker coreModules,
     IFileMover files,
-    IPlainCoreModuleImportValidator plainCoreModuleImports) : IComponentPackageExecution
+    IPlainCoreModuleImportValidator plainCoreModuleImports,
+    IWasiPreview1ModuleConverter wasiPreview1Modules) : IComponentPackageExecution
 {
     private readonly IComponentPackageOperationRunner _operations = operations ??
         throw new ArgumentNullException(nameof(operations));
@@ -25,6 +27,8 @@ public sealed class ComponentPackageExecution(
         throw new ArgumentNullException(nameof(files));
     private readonly IPlainCoreModuleImportValidator _plainCoreModuleImports = plainCoreModuleImports ??
         throw new ArgumentNullException(nameof(plainCoreModuleImports));
+    private readonly IWasiPreview1ModuleConverter _wasiPreview1Modules = wasiPreview1Modules ??
+        throw new ArgumentNullException(nameof(wasiPreview1Modules));
 
     public void Run(ComponentPackageRequest request, ComponentPackageWorkspace workspace)
     {
@@ -43,6 +47,12 @@ public sealed class ComponentPackageExecution(
                 request.StructuredDiagnostics)
             { OptimizationOverrides = request.OptimizationOverrides });
             componentCoreModule = workspace.LinkedModulePath;
+        }
+        if (request.WasiPreview1)
+        {
+            _wasiPreview1Modules.Convert(
+                componentCoreModule, request.OutputPath, workspace.TemporaryDirectory, request.Optimization);
+            return;
         }
         if (request.PlainCoreModule)
         {
